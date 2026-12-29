@@ -1,4 +1,11 @@
-Copyright 2013 The Comic Relief Project Authors (https://github.com/loudifier/Comic-Relief)
+The fonts below are used under the SIL Open Font License, which follows.
+Easy Hand was drawn for this program (tools/hand.py).
+
+Young Serif: Copyright 2023 The Young Serif Project Authors (https://github.com/noirblancrouge/YoungSerif)
+Cardo: Copyright (c) 2002-2011, David J. Perry (hospes02@scholarsfonts.net)
+Instrument Serif: Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)
+Nothing You Could Do (shown as Signature Hand): Copyright (c) 2010, Kimberly Geswein (kimberlygeswein.com). This Font Software is licensed under the SIL Open Font License, Version 1.1.  This license available with a FAQ at:  http://scripts.sil.org/OFL
+
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

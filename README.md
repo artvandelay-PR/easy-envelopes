@@ -24,3 +24,9 @@ Never add an address list or a backup file to this repo.
 - Keep the storage key and the site address the same, or saved addresses will seem to vanish.
 - `src/check.js` finds likely address mistakes using only what's in the page. Run nothing past an outside service.
 - Printer facts (tray names, 10 envelope limit, 0.12 inch edge) come from Epson's User's Guide and live near the top of `src/app1.js`.
+
+## Pictures
+
+Every picture starts as a drawing in `src/art*.js` and is turned into a pen and watercolor painting by the scripts in `tools/` (`layers.mjs`, then `paint.py`; `scenes.py` and `washes.py` paint the backgrounds; `export.py` saves small web copies to `static/art/`). They expect to run in a work folder outside this one. `tools/hand.py` draws the hand lettering. A new drawing needs to be painted before it will show.
+
+Cards live in `src/cards.jsonl`, one to a line. Keep each `id` as it is, because the "Sent to" labels depend on it. Check edits with `tools/check-cards.mjs`.

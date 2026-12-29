@@ -1,5 +1,5 @@
 // Envelope themes. Lengths are inches on the envelope, so they adapt to every size.
-const artIn=(k,x,y,s,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s/114}) translate(-50 -52)" stroke="${INK}" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round">${A[k][2]}</g>`;
+const artIn=(k,x,y,s,r=0)=>{const z=s*124/114;return `<image href="${ART(k)}" x="${-z/2}" y="${-z/2}" width="${z}" height="${z}" transform="translate(${x} ${y}) rotate(${r})"/>`};
 const rng=s=>{let a=[...s].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619),2166136261)>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const LAY={
   scatter:(o)=>c=>{const r=rng(o.seed||o.of.join()),out=[],put=[];const n=Math.round(o.n*c.W*c.H/50);for(let i=0;i<n*14&&out.length<n;i++){const s=o.min+r()*(o.max-o.min);let x=.25+r()*(c.W-.5),y=.25+r()*(c.H-.5);if(o.left&&r()<(x/c.W)*1.5)continue;if(!c.free(x,y,s*.62)||put.some(p=>Math.hypot(p[0]-x,p[1]-y)<(p[2]+s)*.62))continue;put.push([x,y,s]);const k=o.of[Math.floor(r()*o.of.length)];out.push(k[0]==='#'?shape(k,x,y,s,r()*360):artIn(k,x.toFixed(2),y.toFixed(2),s,(r()-.5)*(o.turn??60)))}return out.join('')},

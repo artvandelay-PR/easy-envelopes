@@ -22,7 +22,7 @@ function tidy(d){const f=fresh(),o={...f,...d,v:2,set:{...f.set,...(d.set||{})}}
   o.people=(o.people||[]).map(p=>({...blank(),id:uid(),mailed:'',...p}));o.senders=(o.senders||[]).map(p=>({...blank(),id:uid(),...p}));return o}
 let db;try{db=tidy(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{db=tidy({})}
 let full=false;
-function save(changed){if(changed)db.set.since++;try{localStorage.setItem(KEY,JSON.stringify(db));full=false;return true}catch{if(!full){full=true;say('There’s no room left to save. Remove a few of your own pictures, then make a backup in Help.')}return false}}
+function save(changed){if(changed)db.set.since++;try{localStorage.setItem(KEY,JSON.stringify(db));full=false;return true}catch{if(!full){full=true;say('There’s no room left to save. Make a backup in Help, then delete a few saved photo cards or your own pictures.')}return false}}
 try{navigator.storage?.persist?.().catch(()=>{})}catch{}
 
 const ui={tab:'people',q:'',cq:'',tq:'',tc:'',cc:'',sel:'',ids:[],once:{},onceOk:{},temp:null,ed:null,at:0,group:'',edit:'to',open:{}};

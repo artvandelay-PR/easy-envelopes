@@ -1,10 +1,17 @@
 # Easy Envelopes
 
-Pick a name, pick a theme, print the envelope. Made for the Epson WF-7840.
+Pick a card, make it yours, print it folded, then print an envelope to match. Made for the Epson WF-7840.
 
 - `src/` holds the program and `static/` holds the icons and offline support.
 - `node build.mjs` joins them into one page, `public/index.html`. No packages to install.
 - Every push to `main` goes live on Vercel.
+
+## Cards
+
+- `src/cards.jsonl` holds the 900 cards, one per line. Fields: `o` occasion, `s` style, `f` front, `i` inside, `l` design, `p` colors, `a` drawings, `for` and `age` where they apply. Keep each `id` the same, since favorites and the record of who got what point to it.
+- `src/carddraw.js` draws every design. `src/cardui.js` is the rack, the editor and the printing.
+- `src/art3.js` has the drawings made for the cards. All words and drawings are original; keep it that way.
+- A card is one letter sheet printed on both sides and folded once, 5.5 by 8.5 inches.
 
 ## Privacy
 

@@ -161,3 +161,33 @@ details>summary{cursor:pointer;font-weight:700;padding:8px 0;text-underline-offs
 @media print{html,body{background:#fff!important;height:auto}#app,dialog,#measure,.say{display:none!important}#sheet{display:block}
 .pg{position:relative;overflow:hidden;break-after:page;break-inside:avoid}.pg:last-child{break-after:auto}.pg .env{position:absolute;left:0;top:0;transform-origin:0 0;background:none!important;overflow:visible}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* greeting cards, in real inches */
+.cf{position:relative;background:#fff;overflow:hidden;flex:none}.cf>svg{position:absolute;inset:0;width:100%;height:100%;stroke-linejoin:round}
+.pl{display:block;text-wrap:balance}
+.ct{position:absolute;display:flex;flex-direction:column;white-space:pre-line;text-wrap:balance}
+.spread{position:absolute;left:0;top:0;width:11in;height:8.5in;display:flex;transform-origin:0 0}
+@media print{.cf{background:none}}
+/* the card rack */
+.rl{color:#fff;font-size:.86rem;font-weight:700;text-align:center;padding:10px 12px 0 0;opacity:.92}
+.under.none{display:none}.mat.cards{place-items:stretch}
+.occ{padding:0 0 16px}.occ .l{color:var(--desk);font:400 1.18rem/1 "Bookman Bold",serif;padding:18px 20px 8px}
+.occ button{display:flex;width:100%;justify-content:space-between;gap:10px;align-items:center;min-height:48px;border:0;background:#fff;padding:6px 20px;text-align:left;border-top:1px solid var(--line);font-size:1.08rem}.occ button i{font-style:normal;color:var(--soft);font-size:.94rem}
+.occ button:hover{background:var(--tint)}.occ button[aria-pressed=true]{background:var(--desk);color:#fff;font-weight:700}.occ button[aria-pressed=true] i{color:#fff}
+.rack{height:100%;overflow:auto;padding:8px 14px 40px;scrollbar-color:#fff8 transparent}.rack .grid{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:24px 18px}
+.none1{display:grid;place-content:center;justify-items:center;gap:16px;color:#fff;font-size:1.2rem;text-align:center}
+.cd{position:relative;border:0;background:transparent;color:#fff;padding:0;text-align:center;display:grid;gap:8px;align-content:start;border-radius:6px}
+.m2{display:block;overflow:hidden;border-radius:4px;box-shadow:0 2px 4px #0004,0 10px 24px #0005;height:calc(816px*var(--k));transition:transform .15s}.m2 .cf{transform:scale(var(--k));transform-origin:0 0}.cd:hover .m2{transform:translateY(-4px)}
+.in1{font-size:1rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.sent{font-weight:700;color:var(--sun);font-size:.94rem}
+.hrt{position:absolute;right:10px;top:6px;font-size:1.8rem;color:#c9302b;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.openc{display:flex;gap:18px;justify-content:center;align-items:center;height:100%}.openc figure{margin:0;display:grid;gap:8px;justify-items:center}.openc figcaption{color:#fff;font-weight:700}.openc button{display:block;border:0;padding:0;background:#fff;border-radius:4px;overflow:hidden;box-shadow:0 2px 3px #0005,0 18px 44px #0006;text-align:left}
+.under.cu{grid-template-columns:minmax(0,1fr) 104px auto}.under.cu label{white-space:nowrap}.nw{flex-wrap:nowrap}.b.big{min-height:76px;border-radius:16px;font-size:1.1rem}
+.colors{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px}.colors button{height:48px;border-radius:10px;border:2px solid var(--edge)}.colors button[aria-pressed=true]{outline:4px solid var(--desk);outline-offset:2px}
+.lets{display:grid;gap:8px}.lets button{min-height:48px;border:2px solid var(--edge);background:#fff;border-radius:10px;font-size:1.25rem}.lets button[aria-pressed=true]{border-color:var(--desk);background:var(--tint);box-shadow:inset 0 0 0 2px var(--desk)}
+.cpics{display:flex;flex-wrap:wrap;gap:10px}.cpics button{width:92px;border:2px solid var(--edge);border-radius:12px;background:#fff;padding:8px;font-weight:700;font-size:.94rem;display:grid;gap:4px;justify-items:center}.cpics svg{width:60px;height:60px}
+.artgrid{max-height:46vh;overflow:auto}
+/* bigger words or a smaller window */
+.stage{container-type:inline-size}
+@container (max-width:700px){.under.cu{grid-template-columns:minmax(0,1fr) 104px}.under.cu .nw{grid-column:1/-1}.under.cu .nw .print{flex:1}.under.cu .b.big,.under.cu .print{min-height:62px}}
+@media (min-width:821px){.rail{container-type:size}}
+@container (max-height:625px){.rail button{padding:5px 4px 4px;font-size:.94rem}.rail button svg{width:36px;height:36px}.rail .aa{width:36px;height:36px;font-size:1.6rem;line-height:32px}.rl{padding-top:2px}}

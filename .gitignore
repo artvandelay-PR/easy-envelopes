@@ -1,0 +1,14 @@
+public/
+node_modules/
+.vercel/
+
+# Address lists and backups never belong here
+*.xls
+*.xlsx
+*.xlsm
+*.csv
+*.tsv
+*.vcf
+*.docx
+*.pdf
+*ackup*.json

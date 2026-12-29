@@ -29,3 +29,12 @@ for k,(x,y,w) in crop.items():
     im=np.asarray(Image.open(f's/{k}.png')).astype(float)/255;h=int(w*.52);h=min(h,1590-y);c=im[y:y+h,x:x+w,:3];q=cv2.resize(c,(760,int(760*h/w)),interpolation=cv2.INTER_AREA);H=q.shape[0];p=Paint(k+'v','#ffffff');yy,xx=np.mgrid[0:H,0:760];d=np.hypot((xx-380)/372,(yy-H/2)/(H/2-4))**1.0;d=(np.abs((xx-380)/370)**2.6+np.abs((yy-H/2)/(H/2-6))**2.6)**(1/2.6);m=np.clip((1-d+.035*p.tex[1][:H,:760]+.02*p.tex[2][:H,:760])/.07,0,1)
     save(np.dstack([q,m]),'v-'+k)
 print(len(os.listdir('w')))
+# tall slivers of each painting, for the side of an envelope
+side={'roses':660,'wildflowers':300,'lavender':330,'sunflowers':360,'greenery':40,'poppies':620,'hydrangea':330,'blossom':640,'tulips':330,'lake':10,'hills':560,'birches':20,'shore':640,'snowwoods':0,'maples':10,'nightsky':640,'clouds':600,'pineberry':40,'fallleaves':640,'candleglow':340}
+foot={'roses':620,'sunflowers':700,'hydrangea':650,'tulips':560,'lavender':420}
+for k,x in side.items():
+    im=np.asarray(Image.open(f's/{k}.png')).astype(float)/255;y=foot.get(k,0);c=im[y:1590,x:x+340,:3];W0=340;H=c.shape[0] if y==0 else c.shape[0]
+    # a short painting keeps its flowers at the foot and fades to paper above them
+    p=Paint(k+'side','#ffffff');full=np.ones((1590,W0,3))*np.array([1,.992,.973]);full[1590-c.shape[0]:]=c;yy,xx=np.mgrid[0:1590,0:W0]
+    d=np.minimum(np.minimum(xx,W0-1-xx),np.minimum(yy,1589-yy))+7*p.tex[1][:1590,:W0]*.8+3.5*p.tex[2][:1590,:W0];m=np.clip((d-13)/2.6,0,1)
+    save(np.dstack([full,m]),'side-'+k)

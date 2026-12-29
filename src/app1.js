@@ -5,8 +5,8 @@ const ICON={check:'M4 12.500 9.500 18 20 6.500',find:'M10.500 17a6.500 6.500 0 1
 const ic=(k,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
 
 const SIZES=[['a9','Large card','8¾ × 5¾',8.75,5.75],['a7','Regular card','7¼ × 5¼',7.25,5.25],['a6','Small card','6½ × 4¾',6.5,4.75],['a2','Note card','5¾ × 4⅜',5.75,4.375],['n10','Long business','9½ × 4⅛',9.5,4.125],['n6','Small letter','6½ × 3⅝',6.5,3.625],['b69','Big flat','9 × 6',9,6]];
-const FONTS=[['Schoolbook','serif'],['Georgia','serif'],['Bookman Bold','serif'],['Calligraphy','cursive'],['Segoe Script','cursive'],['Segoe Print','cursive'],['Ink Free','cursive'],['Comic Sans MS','cursive'],['Trebuchet MS','sans-serif'],['Arial','sans-serif'],['Arial Black','sans-serif'],['Verdana','sans-serif'],['Calibri','sans-serif'],['Candara','sans-serif'],['Times New Roman','serif'],['Cambria','serif'],['Constantia','serif'],['Palatino Linotype','serif'],['Garamond','serif'],['Gabriola','cursive'],['Lucida Handwriting','cursive'],['Monotype Corsiva','cursive'],['Brush Script MT','cursive'],['Bradley Hand ITC','cursive'],['Freestyle Script','cursive'],['French Script MT','cursive'],['Edwardian Script ITC','cursive'],['Kristen ITC','cursive'],['Papyrus','fantasy'],['Courier New','monospace'],['Impact','sans-serif']];
-const OURS=['Schoolbook','Bookman Bold','Calligraphy'];
+const FONTS=[['Schoolbook','serif'],['Georgia','serif'],['Easy Hand','sans-serif'],['Young Serif','serif'],['Cardo','serif'],['Instrument Serif','serif'],['Signature Hand','cursive'],['Bookman Bold','serif'],['Calligraphy','cursive'],['Segoe Script','cursive'],['Segoe Print','cursive'],['Ink Free','cursive'],['Comic Sans MS','cursive'],['Trebuchet MS','sans-serif'],['Arial','sans-serif'],['Arial Black','sans-serif'],['Verdana','sans-serif'],['Calibri','sans-serif'],['Candara','sans-serif'],['Times New Roman','serif'],['Cambria','serif'],['Constantia','serif'],['Palatino Linotype','serif'],['Garamond','serif'],['Gabriola','cursive'],['Lucida Handwriting','cursive'],['Monotype Corsiva','cursive'],['Brush Script MT','cursive'],['Bradley Hand ITC','cursive'],['Freestyle Script','cursive'],['French Script MT','cursive'],['Edwardian Script ITC','cursive'],['Kristen ITC','cursive'],['Papyrus','fantasy'],['Courier New','monospace'],['Impact','sans-serif']];
+const OURS=['Schoolbook','Bookman Bold','Calligraphy','Easy Hand','Young Serif','Cardo','Instrument Serif','Signature Hand'];
 const COLORS=[['#111111','Black'],['#1c3f7a','Navy'],['#2b6cb8','Blue'],['#0f7478','Teal'],['#1f6b3d','Green'],['#6b8a1f','Olive'],['#b3231f','Red'],['#c2410c','Orange'],['#a3203f','Rose'],['#6a3fa0','Purple'],['#7a3510','Brown']];
 
 /* ---------- what gets saved ---------- */
@@ -18,7 +18,7 @@ const EDGE=.12;
 const fresh=()=>({app:'easy-envelopes',v:2,people:[],senders:[],pics:[],mine:[],hearts:[],set:{sender:'',size:'a9',cw:8.75,ch:5.75,design:null,designs:[],flip:false,nx:0,ny:0,zoom:1.1,sort:'last',showLoad:true,tray:'back',tested:false,lastSize:'',backup:'',since:0,fonts:[]}});
 const fromTheme=(id,keep=[])=>{const t=themeOf(id);return{theme:id,to:letter(t.to),from:letter(t.from),items:t.items.map(([v,x,y,s,r])=>({id:uid(),k:'a',v,x,y,s,r:r||0,f:0,t:1})).concat(keep)}};
 function tidy(d){const f=fresh(),o={...f,...d,v:2,set:{...f.set,...(d.set||{})}};const s=o.set;delete s.feed;delete s.loadNote;if(!TRAYS[s.tray])s.tray='back';
-  if(!s.design||!THEMES.some(t=>t.id===s.design.theme))s.design=fromTheme('plain');if(s.pic&&!o.pics.length)o.pics=[{id:uid(),src:s.pic}];for(const k of ['look','pic','saved'])delete s[k];
+  if(!s.design||!(isCardTheme(s.design.theme)||THEMES.some(t=>t.id===s.design.theme)))s.design=fromTheme('plain');if(s.pic&&!o.pics.length)o.pics=[{id:uid(),src:s.pic}];for(const k of ['look','pic','saved'])delete s[k];
   o.people=(o.people||[]).map(p=>({...blank(),id:uid(),mailed:'',...p}));o.senders=(o.senders||[]).map(p=>({...blank(),id:uid(),...p}));return o}
 let db;try{db=tidy(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{db=tidy({})}
 let full=false;
@@ -58,7 +58,7 @@ function lay(person,from,d,z,o={}){
   const fl=lines(from);
   if(fl.length&&!d.noFrom){const l=d.from,h=txt(fl,l);let s=l.size,b;const mw=(W-1.3)*.62-inset;do{b=box(h,css(l,s));if(b[0]<=mw&&b[1]<=H*.38)break;s-=.5}while(s>6);
     const x=clamp(B.from[0]+l.dx*W,.15,Math.max(.15,W-.15-b[0])),y=clamp(B.from[1]+l.dy*H,.12,Math.max(.12,H-.15-b[1]));B.from=[x,y,b[0],b[1]];put(x,y,css(l,s),h)}
-  const tl=lines(person),busy=d.items.some(i=>i.x<.36&&i.y>.55),x0=(t.toX||(t.items.length>1?.445:.42))*W,min=busy?Math.max(...d.items.filter(i=>i.x<.42&&i.y>.5).map(i=>i.x*W+i.s*k*.44+.08)):W*.22;
+  const tl=lines(person),busy=d.items.some(i=>i.x<.36&&i.y>.55),x0=(t.toX||(t.items.length>1?.445:.42))*W,min=Math.max(t.min?t.min[0]*W+t.min[1]*k:0,busy?Math.max(...d.items.filter(i=>i.x<.42&&i.y>.5).map(i=>i.x*W+i.s*k*.44+.08)):W*.22);
   B.to=[x0,(H>5?H-1.95:H*.58)-.5*k,3.1*k,1*k];
   if(tl.length){const l=d.to,h=txt(tl,l);let s=l.size,b;const right=W-.36-(inset&&inset<.45?.1:0),left=Math.max(inset+.5,l.align==='center'?min:Math.min(x0,Math.max(min,W*.24))),mh=Math.min(H-1,H>5?2.7:H*.5);
     do{b=box(h,css(l,s));if(b[0]<=right-left&&b[1]<=mh)break;s-=.5}while(s>9);
@@ -107,7 +107,7 @@ function themeList(){const ds=db.set.designs,q=ui.tq.trim().toLowerCase(),b=[],p
   const saved=()=>{if(ds.length)b.push(`<h3 style="margin-top:0">Envelopes you saved</h3><div class="th">${ds.map(s=>`<div><button data-a="use" data-id="${s.id}" data-k="d${s.id}" aria-pressed="${D().name===s.name}"><span class="mini" data-d="${s.id}"></span>${esc(s.name)}</button><button class="b txt red" style="width:auto" data-a="unsave" data-id="${s.id}" aria-label="Delete ${esc(s.name)}">Delete</button></div>`).join('')}</div>`)};
   if(q){const w=q.split(/\s+/),txt=t=>(t.name+' '+t.cat+' '+t.when+' '+t.items.map(i=>A[i[0]][0]+' '+A[i[0]][1]).join(' ')).toLowerCase();put('Themes that match',THEMES.filter(t=>w.every(x=>txt(t).includes(x))));if(!b.length)b.push(`<p>No theme matches “${esc(ui.tq)}”. Try a simpler word, or pick any theme and add your own clip art.</p>`)}
   else if(ui.tc==='*')saved();else if(ui.tc)put(ui.tc,THEMES.filter(t=>t.cat===ui.tc));
-  else{saved();const m=SEASON[new Date().getMonth()].split(' '),rank=t=>{const i=m.findIndex(x=>t.when.split(' ').includes(x));return i<0?99:i};put('For this time of year',THEMES.filter(t=>rank(t)<99).sort((a,b)=>rank(a)-rank(b)).slice(0,12));TCATS.forEach(c=>put(c,THEMES.filter(t=>t.cat===c)))}
+  else{const ct=isCardTheme(D().theme)?D().theme:ui.card?cardThemeId(ui.card):'';if(ct)put('From your card',[themeOf(ct)]);saved();const m=SEASON[new Date().getMonth()].split(' '),rank=t=>{const i=m.findIndex(x=>t.when.split(' ').includes(x));return i<0?99:i};put('For this time of year',THEMES.filter(t=>rank(t)<99).sort((a,b)=>rank(a)-rank(b)).slice(0,12));TCATS.forEach(c=>put(c,THEMES.filter(t=>t.cat===c)))}
   keep($('#themes'),`<div class="pad">${b.join('')}</div>`);minis()}
 const mc={};
 function minis(){const z={w:8.75,h:5.75},f=sender()||demoFrom,key=JSON.stringify(f);if(mc.k!==key){for(const k in mc)delete mc[k];mc.k=key}

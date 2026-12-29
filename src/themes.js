@@ -189,7 +189,14 @@ NEW(g,'mailday','You’ve got mail','any','#23407a',Q('tr','#23407a',{b:1}),q('t
 NEW(g,'phone','Call me sometime','any','#8a1f24',Q('cs','#80191e',{b:1}),q('cs','#80191e'),[LAY.band('dots','#d8322f','#ffffff')],[['telephone',.24,.75,1.9,0]],BD);
 NEW(g,'stars','Starry corner','any','#2a2f5c',Q('sb','#2a2f5c',{big:1}),q('sb','#2a2f5c'),[LAY.scatter({of:['#ffc233:s','#4a5aa0:s','#ffc233:c'],n:26,min:.09,max:.24,left:1,seed:'sy'})],[['stars',.15,.76,1.6,0]]);
 const TCATS=['Christmas','New Year','Birthday','Love and weddings','Flowers and garden','Easter and spring','Summer and lake','Patriotic','Fall and Thanksgiving','Halloween','Animals','Sports and hobbies','Family news','Get well and sympathy','Everyday'];
-const themeOf=id=>THEMES.find(t=>t.id===id)||THEMES[0];
+const themeOf=id=>(isCardTheme(id)&&cardTheme(id))||THEMES.find(t=>t.id===id)||THEMES[0];
+// An envelope made from a card: the same picture on the same paint, the same colors and lettering. Everything it needs is in its id, such as card|sunny||fun|patch|cat|gift
+const isCardTheme=id=>/^card\|/.test(id||''),ctc={};
+const cardThemeId=c=>{const sc=c.l==='paint'&&SCENE[c.bg]&&!c.photo,a=c.a.filter(k=>A[k]);return['card',c.p,sc?c.bg:'',mainF(c),sc?'scene':!c.photo&&['hero','row','frame','wreath','chart'].includes(c.l)?'blob':'patch',sc?'':a[0]||'hearts',sc?'':a.find(k=>k!==a[0])||''].join('|')};
+const CLET={fun:['Easy Hand',21,{b:1}],big:['Young Serif',18,{}],loud:['Young Serif',18,{}],book:['Cardo',20,{b:1}],plain:['Cardo',21,{}],fancy:['Cardo',21,{}],hand:['Easy Hand',21,{}]};
+function cardTheme(id){if(ctc[id])return ctc[id];const [,p0,bg,f,kind,a,b]=id.split('|'),p=PAL[p0]?p0:'sky',sc=kind==='scene'&&SCENE[bg];if(!sc&&!A[a])return null;
+  const col=sc?(['nightsky','candleglow'].includes(bg)?'#3d3a5c':sc[4]):PAL[p][2],[font,size,x]=CLET[f]||CLET.big,at=(c,n,fx,fy,w,h)=>`<image href="${ART(n)}" x="${(fx*c.W-w*c.k/2).toFixed(3)}" y="${(fy*c.H-h*c.k/2).toFixed(3)}" width="${(w*c.k).toFixed(3)}" height="${(h*c.k).toFixed(3)}" preserveAspectRatio="none"/>`;
+  return ctc[id]=T(id,'Matches your card','any',col,[font,size,col,{...x,big:1}],[font,Math.round(size*.58),col,{}],[c=>sc?at(c,'w-v-'+bg,.226,.795,3.55,1.846):kind==='blob'?at(c,`w-${p}-b`,.18,.71,3,3):at(c,'w-'+p,.18,.715,2.75,2.75)],sc?[]:[[a,.18,kind==='blob'?.705:.712,kind==='blob'?2.55:2.45,0],...(A[b]?[[b,.325,.865,1.05,7]]:[])],{min:sc?[.226,1.9]:kind==='blob'?[.18,1.62]:[.18,1.52],...(sc?{toX:.475}:{})})}
 const letter=([font,size,color,x={}])=>({font,size,color,b:!!x.b,it:!!x.it,caps:!!x.caps,big:!!x.big,align:x.align||'left',dx:0,dy:0});
 const SEASON=['newyear winter love','love winter','irish spring easter','easter spring','flowers spring grad','grad summer','july summer','summer','fall football','halloween fall football','thanksgiving fall football','xmas winter'];
 const EMOJI=`Christmas and winter|🎅 santa,🤶 mrs claus,🦌 reindeer,🧣 scarf,⛄ snowman,🎿 skis,⛸️ ice skate,🛷 sled,🕯️ candle,🌟 star,👼 angel,🐧 penguin,☕ cocoa

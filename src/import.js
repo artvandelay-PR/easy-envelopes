@@ -13,8 +13,13 @@ function splitCSZ(t){t=S(t);let m=t.match(CSZ);if(m&&(ABBR.has(fixState(m[2]))))
 const streety=t=>/^(\d+[\w\-\/]*\s+\S|p\.?\s*o\.?\s*box|rr\s*\d|rural route|hc\s*\d|one\s+\w+)/i.test(S(t));
 const unitish=t=>/^(apt|apartment|unit|suite|ste|#|lot|bldg|building|floor|fl|room|rm)\b|^#/i.test(S(t));
 const junk=t=>/@|https?:|^(tel|phone|cell|mobile|home|fax|email|work)\b|^\+?[\d\s().\-]{10,}$/i.test(S(t));
-function flipName(n){const m=S(n).match(/^([^,\d]+),\s*([^,\d]+)$/);return m&&!/^(jr|sr|ii|iii|iv|md|m\.d|phd|dds|esq|inc|llc)\.?$/i.test(m[2])?m[2]+' '+m[1]:S(n)}
+function flipName(n){const t=S(n).match(TITLE),m=S(n).match(/^([^,\d]+),\s*([^,\d]+)$/);return m&&!/^(jr|sr|ii|iii|iv|md|m\.d|phd|dds|esq|inc|llc)\.?$/i.test(m[2])?(t?t[1]+' '+m[2]+' '+m[1].slice(t[1].length).trim():m[2]+' '+m[1]):S(n)}
 const blank=()=>({name:'',name2:'',street:'',street2:'',city:'',state:'',zip:'',country:'',groups:[],notes:''});
+// Mr., Mrs., Ms. and Miss come off the name and are kept beside it (ti), so they print only when they're wanted. Dr., Father, Rev. and the rest stay part of the name.
+// tf is the whole name as written, when each person in it has a title. tv: 1 always print it, 0 never, otherwise the setting decides.
+const CIV='(?:mr|mrs|ms|miss|mister|missus)(?:\\.|\\b)',TITLE=new RegExp(`^(${CIV}(?:\\s*(?:and|&|\\+|/)\\s*${CIV})?|m/m\\b)\\s*(?!(?:and|&|\\+|/)(?:\\s|$))([^\\s,.&+/].*)$`,'i'),INNER=new RegExp(`(\\s(?:and|&|\\+)\\s+)${CIV}\\s*(?=\\S)`,'gi');
+function splitName(n){n=S(n);const m=n.match(TITLE);if(!m)return{ti:'',tf:'',name:n};const name=m[2].replace(INNER,'$1');return{ti:m[1],tf:name===m[2]?'':n,name}}
+function titled(p){if(p.ti!=null)return p;const {ti,tf,name}=splitName(p.name);if(!ti)return{...p,ti:''};const q={...p,ti,tf,name},o=S(p.name).toLowerCase();if(p.asis&&S(p.asis[0]).toLowerCase()===o)q.an=1;if(p.ok&&p.ok.startsWith(o+'|'))q.ok=name.toLowerCase()+p.ok.slice(o.length);return q}
 function parseBlock(lines){
   lines=lines.map(S).filter(x=>x&&!junk(x));if(!lines.length)return null;
   const p=blank();let ci=-1,c=null;
@@ -111,7 +116,7 @@ function rowsToPeople({head,map,body}){
     if(a.state)p.state=fixState(a.state);if(a.zip)p.zip=fixZip(a.zip,p.state);if(a.country)p.country=cleanCountry(a.country);
     const full=[g.title,g.first,g.middle,g.last,g.suffix].filter(Boolean).join(' ');
     p.name=(g.first||g.last)?full:flipName([g.title,g.name].filter(Boolean).join(' '));p.name2=S(g.name2);p.notes=S(g.notes);
-    if(g.spouse){const f=[g.first,g.middle].filter(Boolean).join(' ');if(f&&g.last&&!/\s/.test(g.spouse))p.name=`${f} and ${g.spouse} ${g.last}${g.suffix?' '+g.suffix:''}`;else if(!f&&g.last&&!/\s/.test(g.spouse))p.name=[g.title,g.spouse,g.last,g.suffix].filter(Boolean).join(' ');else p.name2=p.name2||S(g.spouse)}
+    if(g.spouse){const f=[g.first,g.middle].filter(Boolean).join(' ');if(f&&g.last&&!/\s/.test(g.spouse)){p.name=`${f} and ${g.spouse} ${g.last}${g.suffix?' '+g.suffix:''}`;if(g.title&&splitName(full).ti){p.ti=g.title;p.tf=full}}else if(!f&&g.last&&!/\s/.test(g.spouse))p.name=[g.title,g.spouse,g.last,g.suffix].filter(Boolean).join(' ');else p.name2=p.name2||S(g.spouse)}
     p.groups=S(g.group).split(/[;,]|:::/).map(S).filter(x=>x&&!/^\*/.test(x));if(grp&&!p.groups.includes(grp))p.groups.push(grp);return p}).filter(p=>p.name||p.street)}
 function parseVCard(t){
   t=t.replace(/=\r?\n/g,'').replace(/\r?\n[ \t]/g,'');const un=(v,k)=>{if(/quoted-printable/i.test(k)){try{v=decodeURIComponent(v.replace(/%/g,'%25').replace(/=([0-9A-F]{2})/gi,'%$1'))}catch{}}return S(v.replace(/\\n/gi,' ').replace(/\\([,;\\])/g,'$1'))};

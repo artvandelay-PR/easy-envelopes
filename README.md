@@ -15,4 +15,5 @@ Never add an address list or a backup file to this repo.
 ## Before changing things
 
 - Keep the storage key and the site address the same, or saved addresses will seem to vanish.
+- `src/check.js` finds likely address mistakes using only what's in the page. Run nothing past an outside service.
 - Printer facts (tray names, 10 envelope limit, 0.12 inch edge) come from Epson's User's Guide and live near the top of `src/app1.js`.

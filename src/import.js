@@ -3,12 +3,13 @@ const STATES={alabama:'AL',alaska:'AK',arizona:'AZ',arkansas:'AR',california:'CA
 const ABBR=new Set([...Object.values(STATES),'AA','AE','AP','VI','AS','MP']);
 const S=v=>(v==null?'':String(v)).replace(/\u00a0/g,' ').replace(/[ \t]+/g,' ').trim();
 const fixState=v=>{v=S(v).replace(/\.$/,'');const k=v.toLowerCase();return STATES[k]||(ABBR.has(v.toUpperCase())?v.toUpperCase():v)};
-const fixZip=v=>{v=S(v).replace(/\.0$/,'');if(/^\d{3,4}$/.test(v))return v.padStart(5,'0');if(/^\d{9}$/.test(v))return v.slice(0,5)+'-'+v.slice(5);if(/^\d{8}$/.test(v))return '0'+v.slice(0,4)+'-'+v.slice(4);return v.replace(/-$/,'').replace(/-0000$/,'')};
+// Excel drops a ZIP code's leading zero. Put it back only where that fits the state, since otherwise a digit is just missing.
+const fixZip=(v,st='')=>{v=S(v).replace(/\.0$/,'');if(/^\d{3,4}$/.test(v)){const z=v.padStart(5,'0');st=fixState(st);return ABBR.has(st)&&!zipStates(z).includes(st)?v:z}if(/^\d{9}$/.test(v))return v.slice(0,5)+'-'+v.slice(5);if(/^\d{8}$/.test(v))return '0'+v.slice(0,4)+'-'+v.slice(4);return v.replace(/-$/,'').replace(/-0000$/,'')};
 const isCountry=v=>/^(u\.?s\.?a?\.?|united states( of america)?|canada|mexico|united kingdom|uk|england|scotland|ireland|germany|france|italy|spain|australia|new zealand|japan|poland|netherlands|sweden|norway|denmark|switzerland|austria|belgium|portugal|greece|india|philippines|israel|brazil)$/i.test(S(v));
 const cleanCountry=v=>/^(u\.?s\.?a?\.?|united states( of america)?|us of a)$/i.test(S(v))?'':S(v);
 const SN=Object.keys(STATES).sort((a,b)=>b.length-a.length).join('|');
 const CSZ=new RegExp('^(.+?)[,\\s]+('+SN+'|[A-Za-z]{2})\\.?[,\\s]+(\\d{5}(?:-\\d{4})?|\\d{9})$','i'),CS=new RegExp('^(.+?),\\s*('+SN+'|[A-Za-z]{2})\\.?$','i'),CA=/^(.+?)[,\s]+([A-Z]{2})[,\s]+([A-Z]\d[A-Z] ?\d[A-Z]\d)$/i;
-function splitCSZ(t){t=S(t);let m=t.match(CSZ);if(m&&(ABBR.has(fixState(m[2]))))return{city:m[1].replace(/,$/,''),state:fixState(m[2]),zip:fixZip(m[3])};m=t.match(CA);if(m)return{city:m[1].replace(/,$/,''),state:m[2].toUpperCase(),zip:m[3].toUpperCase()};m=t.match(CS);if(m&&ABBR.has(fixState(m[2])))return{city:m[1],state:fixState(m[2]),zip:''};return null}
+function splitCSZ(t){t=S(t);let m=t.match(CSZ);if(m&&(ABBR.has(fixState(m[2]))))return{city:m[1].replace(/,$/,''),state:fixState(m[2]),zip:fixZip(m[3],m[2])};m=t.match(CA);if(m)return{city:m[1].replace(/,$/,''),state:m[2].toUpperCase(),zip:m[3].toUpperCase()};m=t.match(CS);if(m&&ABBR.has(fixState(m[2])))return{city:m[1],state:fixState(m[2]),zip:''};return null}
 const streety=t=>/^(\d+[\w\-\/]*\s+\S|p\.?\s*o\.?\s*box|rr\s*\d|rural route|hc\s*\d|one\s+\w+)/i.test(S(t));
 const unitish=t=>/^(apt|apartment|unit|suite|ste|#|lot|bldg|building|floor|fl|room|rm)\b|^#/i.test(S(t));
 const junk=t=>/@|https?:|^(tel|phone|cell|mobile|home|fax|email|work)\b|^\+?[\d\s().\-]{10,}$/i.test(S(t));
@@ -107,7 +108,7 @@ function rowsToPeople({head,map,body}){
     if(a.csz)Object.assign(p,splitCSZ(a.csz)||{city:a.csz});
     if(a.street){let l=a.street.split('\n').map(S).filter(Boolean);const c=l.length>1&&splitCSZ(l[l.length-1]);if(c&&!a.city){Object.assign(p,c);l.pop()}else if(l.length===1&&!a.city&&!a.csz&&splitCSZ(l[0])){const q=parseBlock(['x',l[0]]);Object.assign(p,q,{name:''});l=[q.street,q.street2].filter(Boolean)}p.street=l.shift()||'';p.street2=[...l,...S(a.street2||'').split('\n')].filter(Boolean).join(', ')}else if(a.street2)p.street=S(a.street2);
     if(a.city){const c=!a.state&&splitCSZ(a.city);c?Object.assign(p,c):p.city=S(a.city)}
-    if(a.state)p.state=fixState(a.state);if(a.zip)p.zip=fixZip(a.zip);if(a.country)p.country=cleanCountry(a.country);
+    if(a.state)p.state=fixState(a.state);if(a.zip)p.zip=fixZip(a.zip,p.state);if(a.country)p.country=cleanCountry(a.country);
     const full=[g.title,g.first,g.middle,g.last,g.suffix].filter(Boolean).join(' ');
     p.name=(g.first||g.last)?full:flipName([g.title,g.name].filter(Boolean).join(' '));p.name2=S(g.name2);p.notes=S(g.notes);
     if(g.spouse){const f=[g.first,g.middle].filter(Boolean).join(' ');if(f&&g.last&&!/\s/.test(g.spouse))p.name=`${f} and ${g.spouse} ${g.last}${g.suffix?' '+g.suffix:''}`;else if(!f&&g.last&&!/\s/.test(g.spouse))p.name=[g.title,g.spouse,g.last,g.suffix].filter(Boolean).join(' ');else p.name2=p.name2||S(g.spouse)}
@@ -117,7 +118,7 @@ function parseVCard(t){
   return t.split(/BEGIN:VCARD/i).slice(1).map(c=>{const p=blank();let best=-1;
     for(const l of c.split(/\r?\n/)){const i=l.indexOf(':');if(i<0)continue;const k=l.slice(0,i),v=l.slice(i+1),n=k.split(';')[0].replace(/^item\d+\./i,'').toUpperCase();
       if(n==='FN')p.name=un(v,k);else if(n==='N'&&!p.name){const a=v.split(/(?<!\\);/).map(x=>un(x,k));p.name=[a[3],a[1],a[2],a[0],a[4]].filter(Boolean).join(' ')}
-      else if(n==='ADR'){const s=/home/i.test(k)?2:/work/i.test(k)?0:1;if(s>best){best=s;const a=v.split(/(?<!\\);/).map(x=>un(x,k));p.street=a[2]||a[0]||'';p.street2=a[1]||'';p.city=a[3]||'';p.state=fixState(a[4]);p.zip=fixZip(a[5]);p.country=cleanCountry(a[6])}}
+      else if(n==='ADR'){const s=/home/i.test(k)?2:/work/i.test(k)?0:1;if(s>best){best=s;const a=v.split(/(?<!\\);/).map(x=>un(x,k));p.street=a[2]||a[0]||'';p.street2=a[1]||'';p.city=a[3]||'';p.state=fixState(a[4]);p.zip=fixZip(a[5],a[4]);p.country=cleanCountry(a[6])}}
       else if(n==='CATEGORIES')p.groups=un(v,k).split(',').map(S).filter(Boolean)}
     return p}).filter(p=>p.name)}
 async function unzip(buf){

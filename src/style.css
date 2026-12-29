@@ -130,6 +130,9 @@ dialog::backdrop{background:#0009}
 table{border-collapse:collapse;width:100%;font-size:1rem}th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:middle}th{background:#f1f2f4;position:sticky;top:0;z-index:1}
 .maps{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));padding-top:14px}
 .warn{background:#fff1bf;border-radius:10px;padding:12px 14px}
+.chk{color:#7a4a00;font-weight:700}.names .sel .chk{color:#fff}.b.sm{min-height:38px;padding:4px 12px;font-size:.98rem;margin:2px 0}a.b{text-decoration:none}.col{display:grid;gap:8px}.d0{display:grid;gap:8px}.d0[hidden]{display:none}.warn .notes li::before{background:#7a4a00}
+.card .warn{margin-top:12px}
+.look1{display:block;width:calc(100% - 40px);margin:0 20px 12px;min-height:48px;border:2px solid #a87400;border-radius:10px;background:#fff1bf;color:var(--ink);font-weight:700;padding:8px 14px;text-align:left}.look1:hover{background:#ffe79a}
 .flip{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}.flip .b{width:56px;padding:0}.card{background:#fff;border:2px solid var(--edge);border-radius:4px;box-shadow:0 6px 18px #0003;width:min(440px,100%);min-height:176px;padding:20px 28px;display:grid;align-content:center;font-size:1.3rem;line-height:1.4;flex:0 1 440px}.card p{font-size:1rem}
 .notes li{padding:3px 0 3px 18px;position:relative}.notes li::before{content:"";position:absolute;left:2px;top:.72em;width:7px;height:7px;border-radius:50%;background:var(--desk)}
 .fixes{border-top:2px solid var(--line);padding-top:16px;display:grid;gap:8px}
